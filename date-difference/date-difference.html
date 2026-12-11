@@ -16,6 +16,11 @@
         padding: 0 1rem;
       }
 
+      pre {
+        background: #eee;
+        padding: 1rem;
+      }
+
       form {
         margin-bottom: 1rem;
       }
@@ -89,12 +94,11 @@
 
     <b>RESULTS:</b>
     <pre class="result js-result">
-      UNIX timestamp in seconds: <span class="js-timestamp-secs"></span>
-      UNIX timestamp in milliseconds: <span class="js-timestamp-ms"></span>
-      Date in local timezone: <span class="js-date-local"></span>
-      Date in GMT timezone: <span class="js-date-gmt"></span>
+UNIX timestamp in seconds: <span class="js-timestamp-secs"></span>
+UNIX timestamp in milliseconds: <span class="js-timestamp-ms"></span>
+Date in local timezone: <span class="js-date-local"></span>
+Date in GMT timezone: <span class="js-date-gmt"></span>
     </pre>
-    <p>&nbsp;</p>
 
     <table>
       <caption>End of Month Calculations</caption>
@@ -114,6 +118,36 @@
 
       <tbody></tbody>
     </table>
+    <p>&nbsp;</p>
+
+    <b>Database queries for working with UNIX timestamps</b>
+    <pre>
+-- MySQL
+-- Global variables prefixed with @, set via SET and used via @VARIABLE_NAME
+SET @TIMESTAMP_NOW = UNIX_TIMESTAMP();
+SELECT
+    @TIMESTAMP_NOW AS current_utc_timestamp,
+    UNIX_TIMESTAMP(CAST('2023-11-15T06:13:20+08:00' AS DATETIME)) AS iso8601_date_sgt_to_utc_timestamp,
+    FROM_UNIXTIME(1700000000) AS timestamp_to_date_utc,
+    CONVERT_TZ(FROM_UNIXTIME(1700000000), '+00:00', '+08:00') AS timestamp_to_date_sgt;
+
+
+-- PostgreSQL
+-- Global variables named liked columns, set via \gset and used via :VARIABLE_NAME
+SELECT NOW() AS TIMESTAMP_NOW \gset
+SELECT
+    EXTRACT(EPOCH FROM :TIMESTAMP_NOW)::BIGINT AS current_utc_timestamp,
+    EXTRACT(EPOCH FROM '2023-11-15T06:13:20+08:00'::TIMESTAMPTZ)::BIGINT AS iso8601_date_sgt_to_utc_timestamp,
+    (TO_TIMESTAMP(1700000000) AT TIME ZONE 'UTC') AS timestamp_to_date_utc,
+    (TO_TIMESTAMP(1700000000) AT TIME ZONE 'Asia/Singapore') AS timestamp_to_date_sgt;
+
+
++-----------------------+-----------------------------------+-----------------------+-----------------------+
+| current_utc_timestamp | iso8601_date_sgt_to_utc_timestamp | timestamp_to_date_utc | timestamp_to_date_sgt |
++-----------------------+-----------------------------------+-----------------------+-----------------------+
+|            1796979259 |                        1700000000 | 2023-11-14 22:13:20   | 2023-11-15 06:13:20   |
++-----------------------+-----------------------------------+-----------------------+-----------------------+
+    </pre>
 
     <script>
         (function () {
